@@ -2,6 +2,39 @@
 
 English ｜ [简体中文](./CHANGELOG.md)
 
+## 0.8.0
+
+- **Sidebar quota details**:
+  - The bottom-left entry is now a compact two-line card: the first line shows the current
+    plan/provider name and remaining balance; the second line shows used / total / remaining
+    percentage plus the `HH:mm updated` time, with a thin remaining-percentage bar underneath.
+  - When the endpoint only returns a balance, used/total are not fabricated; the second line shows
+    the auto-refresh interval instead, and reports when auto refresh is off.
+  - A transient failure keeping the last successful reading shows "last success HH:mm" in the
+    warning color. A failure without data keeps the plan name, `remaining --`, and "HH:mm query
+    failed", with the reason in the tooltip; an unqueried plan shows "not queried yet".
+  - The native tooltip lists every plan's balance, used/total/percentage, window names and reset
+    times, updated time, and auto-refresh interval.
+- **Balance board cards**: alongside the plan name, remaining balance and query time, cards now
+  show used / total / remaining percentage, a progress bar, relative refresh age
+  ("just now" / "N minutes ago"), stale-retry status and failure reason; unavailable fields are
+  hidden automatically.
+- **More accurate, faster provider switching**:
+  - When the current DSH provider is bound to a plan that has no reading yet, the sidebar stays on
+    that plan with its pending/failed state instead of falling back to another vendor's balance.
+    Only an unmatched provider falls back to the most critical plan.
+  - Current-provider polling is reduced from 10 seconds to 2 seconds and is skipped while the page
+    is hidden; after a switch, a missing, stale, or older-than-30-second matched reading is
+    refreshed immediately.
+  - Red/yellow styling now follows only the currently displayed plan, not other plans' balances or
+    errors.
+- Chinese and English dictionaries and `locale/*.json` stay in sync with the new strings.
+- New `entry_test.mjs` adds 53 assertions covering the two-line layout content, used/total/percentage,
+  progress width, tooltip, auto-refresh note, stale/failed/pending states, no cross-vendor fallback
+  for a matched provider, fallback to the most critical plan, collapsed-sidebar accessibility
+  label, board card details and failure reasons, and refreshing the existing `<style>` tag on hot
+  reload. All six test groups (399 assertions) pass.
+
 ## 0.7.1
 
 - **Configuration moved to host-side YAML files** (no longer relies on browser `localStorage`):

@@ -8,16 +8,27 @@ Published on npm: [`dsh-balance-inquiry`](https://www.npmjs.com/package/dsh-bala
 Adds one row at the bottom of the DSH left sidebar, **above** "Context Insights":
 
 ```
-💰 剩余额度：12.34 ￥
+💰 智谱 GLM（按量）        剩余 79.10 ￥
+   已用 20.90 / 100.00 ￥ · 剩余 79.10% · 21:40 更新
 ```
 
 ![Main view](docs/screenshot-1.png)
 ![Lookup](docs/screenshot-2.png)
 ![Settings](docs/screenshot-3.png)
 
-- **Multiple plans**: one plan = one configuration. The sidebar shows the most urgent plan
-  across all of them. **Left click the row to open the balance board**, where every plan is a
-  rounded rectangle card (plan name / remaining balance / last query time).
+- **Multiple plans**: one plan = one configuration. When the current DSH provider is bound to a
+  plan, the sidebar prefers that plan; otherwise it shows the most urgent plan across all of them.
+  The first sidebar line shows the **plan/provider name and remaining balance**; the second line
+  shows **used / total / remaining percentage** when the endpoint provides them, plus the
+  **`HH:mm updated`** time. A thin progress bar at the bottom shows the remaining share; when only
+  a balance is available, the second line shows the auto-refresh note instead.
+  **Left click the row to open the balance board**, where every plan is a rounded rectangle card
+  (plan name / remaining balance / used and total / remaining percentage and progress bar /
+  last query time with relative age / failure reason).
+- **Clear states**: when a transient failure keeps the last successful value, the sidebar shows
+  "last success HH:mm" in the warning color. A failure without data shows the plan name,
+  `remaining --`, and "HH:mm query failed", with the exact reason in the tooltip; a plan that has
+  not been queried shows "not queried yet".
 - On the board: **left click a card to open that plan's provider site**. There are also
   "Add plan" and "Refresh now" buttons. Press Esc or click the backdrop to close.
   To view or edit a plan, go to Settings → Balance Inquiry and click its bar.
@@ -45,7 +56,7 @@ Adds one row at the bottom of the DSH left sidebar, **above** "Context Insights"
   custom `llm-pi-ai` route configured in `cordis.patch.yml` (e.g. `cotton-api`).
   Binding happens in a **dedicated popup** that lists every provider you already added, with search,
   select-all and per-row checkboxes for multiple selection.
-  When switching to any of those providers in DSH, the bottom-left entry automatically displays the balance of the linked plan; falls back to the most critical plan when unmatched.
+  When switching to any of those providers in DSH, the bottom-left entry automatically displays the linked plan's name, balance, details and refresh time. If the bound plan has no reading yet, it stays on that plan and shows a pending state instead of falling back to another vendor's balance; it only falls back to the most critical plan when the current provider is unmatched. The current provider is checked every 2 seconds (skipped while the page is hidden); after a switch, missing, stale, or older-than-30-second readings trigger an immediate refresh of that plan.
 - Multiple plans and multiple currencies are supported: the sidebar shows the lowest (most critical) or active plan's balance, and the hover tooltip lists every plan
   (including each plan's window names and reset times).
 - **keep-last-good**: on a transient failure (network error / timeout / 5xx / 429) the last
@@ -263,11 +274,12 @@ dsh-balance-inquiry/
 ├── scripts/            # maintenance scripts (not copied into the profile)
 │   ├── publish.mjs              # pre-publish checks + npm publish
 │   └── sync-locale.mjs          # sync the strings in client.js to locale/*.json
-├── *.mjs               # self-tests (npm test runs these five in order)
+├── *.mjs               # self-tests (npm test runs these six in order)
 │   ├── selftest.mjs             # locale key parity + field normalization + matching logic
 │   ├── dialog_test.mjs          # dialog behaviour
 │   ├── render_test.mjs          # sidebar / board render structure
 │   ├── form_test.mjs            # settings form
+│   ├── entry_test.mjs           # sidebar detail rows / progress / freshness / board cards
 │   └── config_test.mjs          # config paths, read/write, migration, /config route
 └── lib/
     ├── index.js        # host half: proxy / whoami / providers / config routes
@@ -278,4 +290,3 @@ dsh-balance-inquiry/
 
 Version history: [`CHANGELOG_en.md`](./CHANGELOG_en.md) (English) ·
 [`CHANGELOG.md`](./CHANGELOG.md) (Chinese).
-
