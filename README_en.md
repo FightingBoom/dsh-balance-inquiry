@@ -56,7 +56,7 @@ Adds one row at the bottom of the DSH left sidebar, **above** "Context Insights"
   custom `llm-pi-ai` route configured in `cordis.patch.yml` (e.g. `cotton-api`).
   Binding happens in a **dedicated popup** that lists every provider you already added, with search,
   select-all and per-row checkboxes for multiple selection.
-  When switching to any of those providers in DSH, the bottom-left entry automatically displays the linked plan's name, balance, details and refresh time. If the bound plan has no reading yet, it stays on that plan and shows a pending state instead of falling back to another vendor's balance; it only falls back to the most critical plan when the current provider is unmatched. The current provider is checked every 2 seconds (skipped while the page is hidden); after a switch, missing, stale, or older-than-30-second readings trigger an immediate refresh of that plan.
+  The plugin follows the **provider actually selected by the active DSH conversation**: it reads that session's model selection first (the live Agent's `agent.model.current()`, then the Session's `modelSelection` projection, covering existing and cold conversations), and only falls back to the default model when the conversation has no selection or the read fails. It therefore follows both model changes inside the current conversation and navigation to another existing conversation that uses a different provider, then displays the linked plan's name, balance, details and refresh time. If the bound plan has no reading yet, it stays on that plan and shows a pending state instead of falling back to another vendor's balance; it only falls back to the most critical plan when the current provider is unmatched. The active session ID comes from DSH's persisted `dsh.sessions.current`; the session-level model selection is checked with it every 2 seconds (skipped while the page is hidden). After a switch, missing, stale, or older-than-30-second readings trigger an immediate refresh of that plan.
 - Multiple plans and multiple currencies are supported: the sidebar shows the lowest (most critical) or active plan's balance, and the hover tooltip lists every plan
   (including each plan's window names and reset times).
 - **keep-last-good**: on a transient failure (network error / timeout / 5xx / 429) the last
@@ -274,12 +274,13 @@ dsh-balance-inquiry/
 ├── scripts/            # maintenance scripts (not copied into the profile)
 │   ├── publish.mjs              # pre-publish checks + npm publish
 │   └── sync-locale.mjs          # sync the strings in client.js to locale/*.json
-├── *.mjs               # self-tests (npm test runs these six in order)
+├── *.mjs               # self-tests (npm test runs these seven in order)
 │   ├── selftest.mjs             # locale key parity + field normalization + matching logic
 │   ├── dialog_test.mjs          # dialog behaviour
 │   ├── render_test.mjs          # sidebar / board render structure
 │   ├── form_test.mjs            # settings form
 │   ├── entry_test.mjs           # sidebar detail rows / progress / freshness / board cards
+│   ├── whoami_test.mjs          # active-session selection / modelSelection projection / default fallback
 │   └── config_test.mjs          # config paths, read/write, migration, /config route
 └── lib/
     ├── index.js        # host half: proxy / whoami / providers / config routes

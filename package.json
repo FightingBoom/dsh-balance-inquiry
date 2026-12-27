@@ -12,7 +12,7 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node selftest.mjs && node dialog_test.mjs && node render_test.mjs && node form_test.mjs && node entry_test.mjs && node config_test.mjs",
+    "test": "node selftest.mjs && node dialog_test.mjs && node render_test.mjs && node form_test.mjs && node entry_test.mjs && node whoami_test.mjs && node config_test.mjs",
     "publish:dry": "node scripts/publish.mjs",
     "publish:npm": "node scripts/publish.mjs --yes"
   },

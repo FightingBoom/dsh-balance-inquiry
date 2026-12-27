@@ -20,6 +20,13 @@ English ｜ [简体中文](./CHANGELOG.md)
   ("just now" / "N minutes ago"), stale-retry status and failure reason; unavailable fields are
   hidden automatically.
 - **More accurate, faster provider switching**:
+  - The source is now the **provider actually selected by the active conversation**: read the live
+    Agent's `agent.model.current()` first, then the Session's `modelSelection` projection
+    (covering existing and cold conversations), and fall back to the default model only when the
+    conversation has no selection or the read fails. The Client reads the active session ID from
+    DSH's persisted `dsh.sessions.current` and passes it to `whoami`; model changes inside the
+    current conversation and navigation to another existing conversation using a different
+    provider now both update the sidebar instead of following only the new-session default.
   - When the current DSH provider is bound to a plan that has no reading yet, the sidebar stays on
     that plan with its pending/failed state instead of falling back to another vendor's balance.
     Only an unmatched provider falls back to the most critical plan.
@@ -34,7 +41,9 @@ English ｜ [简体中文](./CHANGELOG.md)
   for a matched provider, fallback to the most critical plan, collapsed-sidebar accessibility
   label, board card details and failure reasons, not claiming "retrying" when auto refresh is off,
   consistent percentage-tier formatting, and refreshing the existing `<style>` tag on hot reload.
-  All six test groups (401 assertions) pass.
+  New `whoami_test.mjs` adds 23 assertions covering active-conversation priority, Session projection
+  fallback, default-model fallback, `whoami` query parsing and Client session-ID forwarding.
+  All seven test groups (424 assertions) pass.
 
 ## 0.7.1
 
