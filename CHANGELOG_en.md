@@ -29,11 +29,12 @@ English ｜ [简体中文](./CHANGELOG.md)
   - Red/yellow styling now follows only the currently displayed plan, not other plans' balances or
     errors.
 - Chinese and English dictionaries and `locale/*.json` stay in sync with the new strings.
-- New `entry_test.mjs` adds 53 assertions covering the two-line layout content, used/total/percentage,
+- New `entry_test.mjs` adds 55 assertions covering the two-line layout content, used/total/percentage,
   progress width, tooltip, auto-refresh note, stale/failed/pending states, no cross-vendor fallback
   for a matched provider, fallback to the most critical plan, collapsed-sidebar accessibility
-  label, board card details and failure reasons, and refreshing the existing `<style>` tag on hot
-  reload. All six test groups (399 assertions) pass.
+  label, board card details and failure reasons, not claiming "retrying" when auto refresh is off,
+  consistent percentage-tier formatting, and refreshing the existing `<style>` tag on hot reload.
+  All six test groups (401 assertions) pass.
 
 ## 0.7.1
 

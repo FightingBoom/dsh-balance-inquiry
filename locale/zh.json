@@ -118,6 +118,7 @@
   "board.card.tip": "左键打开这个套餐的官网地址",
   "board.card.updated": "上次查询：{time}（{ago}）",
   "board.card.stale": "上次成功：{time}（{ago}）· 重试中",
+  "board.card.staleOff": "上次成功：{time}（{ago}）· 自动刷新已关闭",
   "board.card.reason": "原因：{reason}",
   "board.card.never": "尚未查询",
   "picker.title": "添加套餐",

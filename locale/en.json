@@ -118,6 +118,7 @@
   "board.card.tip": "Left click opens this plan's provider site",
   "board.card.updated": "last query {time} ({ago})",
   "board.card.stale": "last success {time} ({ago}) · retrying",
+  "board.card.staleOff": "last success {time} ({ago}) · auto refresh off",
   "board.card.reason": "reason: {reason}",
   "board.card.never": "not queried yet",
   "picker.title": "Add plan",

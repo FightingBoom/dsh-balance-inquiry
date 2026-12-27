@@ -271,6 +271,33 @@ boardText = textOf(board);
 check("看板标明上次成功与重试中", boardText.includes("上次成功：") && boardText.includes("重试中"));
 check("看板展示失败原因", boardText.includes("timeout"));
 
+// 关闭自动刷新后不会再自动重试，过期卡片不能说“重试中”。
+state = makeState({
+	settings: { autoQueryInterval: 0, timeoutSeconds: 10 },
+	results: {
+		[zhipu.id]: zhipuReading,
+		[deepseek.id]: { data: deepseekReading.data, at: ts, stale: true, error: "timeout" }
+	}
+});
+board = components.Board();
+boardText = textOf(board);
+check("关闭自动刷新时过期卡片如实说明", boardText.includes("自动刷新已关闭") && !boardText.includes("重试中"));
+
+// 百分比档位不再渲染成「已用 20.90 / 100.00 %」。
+state = makeState({
+	results: {
+		[zhipu.id]: {
+			data: { success: true, data: [{ planName: "5 小时", remaining: 79.1, total: 100, used: 20.9, unit: "%", isValid: true }] },
+			at: freshTs,
+			stale: false,
+			error: ""
+		}
+	}
+});
+board = components.Board();
+boardText = textOf(board);
+check("百分比档位明细格式统一", boardText.includes("已用 20.90% · 剩余 79.10%") && !boardText.includes("100.00 %"));
+
 // 看板：彻底失败
 state = makeState({
 	results: {
